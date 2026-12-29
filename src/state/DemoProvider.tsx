@@ -15,7 +15,11 @@ import {
   type ReviewItem,
   type SimulatorInputs,
 } from "@/data/sampleData";
-import { formatReviewValue, normalizeReviewValue } from "@/lib/format";
+import {
+  formatReviewValue,
+  normalizeReviewValue,
+  parseLeadingQuantity,
+} from "@/lib/format";
 
 export type ReviewStatus = "pending" | "edited" | "approved";
 
@@ -62,7 +66,7 @@ type DemoContextValue = DemoState & {
   resetDemo: () => void;
 };
 
-const STORAGE_KEY = "bleedcheck-demo-v1";
+const STORAGE_KEY = "bleedcheck-demo-v2";
 const DEMO_CHANGE_EVENT = "bleedcheck-demo-change";
 const VALID_STATUSES: ReviewStatus[] = ["pending", "edited", "approved"];
 
@@ -160,7 +164,7 @@ function parsePersistedDemo(raw: string): DemoState | null {
       const validValue =
         review.valueType === "money"
           ? Number.isFinite(Number(normalized)) && Number(normalized) >= 0
-          : normalized.length > 0;
+          : normalized.length > 0 && parseLeadingQuantity(normalized) !== null;
 
       return {
         ...review,
@@ -318,7 +322,10 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       if (!Number.isFinite(amount) || amount < 0) {
         return;
       }
-    } else if (normalized.length === 0) {
+    } else if (
+      normalized.length === 0 ||
+      parseLeadingQuantity(normalized) === null
+    ) {
       return;
     }
 

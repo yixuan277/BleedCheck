@@ -1,7 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { formatReviewValue, isSameReviewValue } from "@/lib/format";
+import {
+  formatReviewValue,
+  isSameReviewValue,
+  parseLeadingQuantity,
+} from "@/lib/format";
+import { describeReviewTarget, type CafeAnalysis } from "@/lib/leakAnalysis";
 import {
   useDemo,
   type ReviewState,
@@ -29,7 +34,13 @@ const STATUS_STYLES: Record<ReviewStatus, string> = {
   approved: "border-emerald-200 bg-emerald-50 text-emerald-800",
 };
 
-function ReviewRow({ review }: { review: ReviewState }) {
+function ReviewRow({
+  review,
+  analysis,
+}: {
+  review: ReviewState;
+  analysis: CafeAnalysis;
+}) {
   const { approveItem, editItem } = useDemo();
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(review.currentValue);
@@ -49,11 +60,14 @@ function ReviewRow({ review }: { review: ReviewState }) {
   const isDraftEmpty = draft.trim().length === 0;
   const isDraftMoneyValid =
     !isMoney || (Number.isFinite(Number(draft)) && Number(draft) >= 0);
+  const isDraftTextValid =
+    isMoney || parseLeadingQuantity(draft) !== null;
+  const isDraftValid = isDraftMoneyValid && isDraftTextValid;
   const isUnchanged =
-    isDraftEmpty || !isDraftMoneyValid
+    isDraftEmpty || !isDraftValid
       ? false
       : isSameReviewValue(review.valueType, draft, review.currentValue);
-  const canSave = !isDraftEmpty && isDraftMoneyValid && !isUnchanged;
+  const canSave = !isDraftEmpty && isDraftValid && !isUnchanged;
 
   function startEditing() {
     setDraft(review.currentValue);
@@ -87,6 +101,11 @@ function ReviewRow({ review }: { review: ReviewState }) {
 
     if (!isDraftMoneyValid) {
       setError("Enter a valid amount in ringgit (0 or more).");
+      return;
+    }
+
+    if (!isDraftTextValid) {
+      setError("Enter a quantity starting with a number, e.g. “2 ctn”.");
       return;
     }
 
@@ -135,6 +154,11 @@ function ReviewRow({ review }: { review: ReviewState }) {
           <p className="mt-1.5 text-sm leading-6 text-ink/60">
             {review.detail}
           </p>
+          <p className="mt-2 inline-flex max-w-full rounded-lg border border-ink/10 bg-white/70 px-2.5 py-1 font-mono text-[10px] leading-4 text-ink/55">
+            <span className="break-words">
+              {`Linked source: ${describeReviewTarget(analysis, review)}`}
+            </span>
+          </p>
         </div>
       </div>
 
@@ -182,7 +206,7 @@ function ReviewRow({ review }: { review: ReviewState }) {
               <p id={hintId} className="mt-1.5 text-xs leading-5 text-ink/50">
                 {isMoney
                   ? "Enter the corrected ringgit amount."
-                  : "No pack size was given. Enter a quantity you can verify, e.g. “1 carton (24 packs)”."}
+                  : "Enter the carton count you can verify, e.g. “2 ctn”."}
               </p>
               {error && (
                 <p
@@ -275,7 +299,7 @@ function ReviewRow({ review }: { review: ReviewState }) {
   );
 }
 
-export function ReviewQueue() {
+export function ReviewQueue({ analysis }: { analysis: CafeAnalysis }) {
   const { reviews, resetVersion } = useDemo();
   const openCount = reviews.filter((review) => review.status !== "approved").length;
 
@@ -308,7 +332,11 @@ export function ReviewQueue() {
 
       <ul className="mt-5 space-y-3">
         {reviews.map((review) => (
-          <ReviewRow key={`${review.id}-${resetVersion}`} review={review} />
+          <ReviewRow
+            key={`${review.id}-${resetVersion}`}
+            review={review}
+            analysis={analysis}
+          />
         ))}
       </ul>
     </section>

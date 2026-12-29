@@ -1,5 +1,5 @@
 import type { ReviewValueType } from "@/data/sampleData";
-import { formatRM } from "@/lib/calculations";
+import { formatRM, roundTo } from "@/lib/calculations";
 
 /** Turns a stored review value into the text shown to the user. */
 export function formatReviewValue(
@@ -38,6 +38,43 @@ export function isSameReviewValue(
     formatReviewValue(valueType, normalizeReviewValue(valueType, first)) ===
     formatReviewValue(valueType, normalizeReviewValue(valueType, second))
   );
+}
+
+/**
+ * Parses a packaging edit such as “2 ctn” or “2 carton (24 packs)”.
+ * Only the leading quantity is used; it must be a positive number.
+ */
+export function parseLeadingQuantity(rawValue: string): number | null {
+  const match = rawValue.trim().match(/^(\d+(?:\.\d+)?)/);
+
+  if (!match) {
+    return null;
+  }
+
+  const quantity = Number(match[1]);
+  return Number.isFinite(quantity) && quantity > 0 ? quantity : null;
+}
+
+/** Unit prices normally use 2 decimals; edited totals may need up to 4. */
+export function formatUnitPrice(value: number): string {
+  const rounded = roundTo(value, 4);
+  const needsFourDecimals = Math.abs(rounded - roundTo(rounded, 2)) > 1e-9;
+  return formatRM(
+    needsFourDecimals ? rounded : roundTo(rounded, 2),
+    needsFourDecimals ? 4 : 2,
+  );
+}
+
+export function formatQuantity(value: number): string {
+  return roundTo(value, 2).toLocaleString("en-MY", {
+    maximumFractionDigits: 2,
+  });
+}
+
+/** Uses whole ringgit when possible, otherwise shows cents. */
+export function formatAmount(value: number): string {
+  const rounded = roundTo(value, 2);
+  return formatRM(rounded, Number.isInteger(rounded) ? 0 : 2);
 }
 
 const ledgerTimeFormatter = new Intl.DateTimeFormat("en-MY", {
