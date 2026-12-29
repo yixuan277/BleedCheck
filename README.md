@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BleedCheck AI — front-end skeleton
 
-## Getting Started
+A three-screen Next.js demo that helps independent cafe owners in Malaysia see why their cash is shrinking. It uses synthetic data only: no login, database, backend, chat or real AI.
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Screens
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `/` — Upload placeholders for invoices/bills and a sales CSV, plus **Try Sample Cafe**.
+- `/dashboard` — Leak X-Ray: verdict, Cash Buffer Days, Runway, Top 3 profit leaks, Review queue and Trust Ledger.
+- `/simulator` — Recovery Simulator: one-drink price test with estimated monthly profit change and break-even volume drop.
 
-## Learn More
+Approvals and edits are saved in the browser's `localStorage` so they survive navigation and reloads. **Reset demo** in the header clears them and restores the sample data.
 
-To learn more about Next.js, take a look at the following resources:
+## Useful commands
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm test        # calculation unit tests (Vitest)
+npm run lint    # ESLint
+npm run build   # production build
+npm start       # serve the production build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Where things live
 
-## Deploy on Vercel
+| Path | What it does |
+| --- | --- |
+| `src/data/sampleData.ts` | Sample cafe months, profit leaks, review items and simulator defaults |
+| `src/lib/calculations.ts` | Cash projection, buffer days, runway, verdict and simulator formulas |
+| `src/lib/format.ts` | Ringgit, review value and timestamp formatting |
+| `src/state/DemoProvider.tsx` | Shared review, Trust Ledger and simulator state, with `localStorage` persistence |
+| `src/app/` | Next.js App Router pages: `/`, `/dashboard`, `/simulator` |
+| `src/screens/` | The three screen layouts |
+| `src/components/` | Header, footer, Review queue and Trust Ledger |
+| `tests/calculations.test.ts` | Unit tests for the calculation rules |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Demo using synthetic data. Not certified financial or accounting advice.

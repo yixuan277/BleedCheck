@@ -1,26 +1,139 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f5f0e6;
+  --paper-deep: #e9e1d2;
+  --cream: #fffaf0;
+  --ink: #1d2923;
+  --forest: #173f35;
+  --forest-dark: #0f2d26;
+  --sage: #dfe9df;
+  --sun: #e9b949;
+  --rust: #b54a2f;
+  --rust-deep: #8f3520;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-cream: var(--cream);
+  --color-ink: var(--ink);
+  --color-forest: var(--forest);
+  --color-forest-dark: var(--forest-dark);
+  --color-sage: var(--sage);
+  --color-sun: var(--sun);
+  --color-rust: var(--rust);
+  --color-rust-deep: var(--rust-deep);
+
   --font-sans: var(--font-geist-sans);
+  --font-serif: var(--font-fraunces);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(circle at 8% -4%, rgba(233, 185, 73, 0.2), transparent 31rem),
+      radial-gradient(circle at 100% 2%, rgba(23, 63, 53, 0.12), transparent 34rem);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  ::selection {
+    background: var(--sun);
+    color: var(--forest-dark);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.range-slider::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--forest) 0%,
+    var(--forest) var(--range-progress, 0%),
+    var(--paper-deep) var(--range-progress, 0%),
+    var(--paper-deep) 100%
+  );
+}
+
+.range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-top: -0.425rem;
+  border: 3px solid var(--cream);
+  border-radius: 9999px;
+  background: var(--forest);
+  box-shadow: 0 2px 8px rgba(15, 45, 38, 0.35);
+}
+
+.range-slider::-moz-range-track {
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--paper-deep);
+}
+
+.range-slider::-moz-range-progress {
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--forest);
+}
+
+.range-slider::-moz-range-thumb {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 3px solid var(--cream);
+  border-radius: 9999px;
+  background: var(--forest);
+  box-shadow: 0 2px 8px rgba(15, 45, 38, 0.35);
+}
+
+.range-slider:focus-visible {
+  outline: none;
+}
+
+.range-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 4px rgba(23, 63, 53, 0.2),
+    0 2px 8px rgba(15, 45, 38, 0.35);
+}
+
+.range-slider:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 4px rgba(23, 63, 53, 0.2),
+    0 2px 8px rgba(15, 45, 38, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
